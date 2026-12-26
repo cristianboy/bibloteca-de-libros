@@ -4,40 +4,119 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Biblioteca Digital</title>
-    <!-- Cargamos Tailwind CSS para el diseño moderno y responsivo -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter de Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Fuente Inter y Merriweather (estilo editorial/biblioteca) de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@300;400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <!-- Iconos de Lucide (SVG) -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        :root {
+            --bg-color: #f4efe6;
+            --dot-color: #dfd4c0;
+            --header-bg: #2c2219;
+            --header-border: #5c432e;
+            --accent-bg: #d97706;
+            --accent-hover: #b45309;
+            --text-main: #2c241b;
+            --badge-bg: #fef3c7;
+            --badge-text: #92400e;
+        }
+        /* Tema dinámico MARVEL */
+        body.theme-marvel {
+            --bg-color: #140808;
+            --dot-color: #3d1111;
+            --header-bg: #991b1b;
+            --header-border: #facc15;
+            --accent-bg: #dc2626;
+            --accent-hover: #b91c1c;
+            --text-main: #fef2f2;
+            --badge-bg: #dc2626;
+            --badge-text: #fef08a;
+        }
+        /* Tema dinámico DC */
+        body.theme-dc {
+            --bg-color: #071120;
+            --dot-color: #163056;
+            --header-bg: #0f2547;
+            --header-border: #38bdf8;
+            --accent-bg: #0284c7;
+            --accent-hover: #0369a1;
+            --text-main: #f0f9ff;
+            --badge-bg: #0284c7;
+            --badge-text: #e0f2fe;
+        }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            transition: background-color 0.35s ease, color 0.35s ease;
         }
-        /* Efecto suave al pasar el mouse por la portada */
+        .font-comic {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 0.06em;
+        }
+        .font-serif-title {
+            font-family: 'Merriweather', serif;
+        }
+        /* Efecto estilo cómic al pasar el mouse por la portada */
         .book-card:hover .book-cover {
-            transform: translateY(-4px) scale(1.02);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-6px) rotate(-1deg) scale(1.02);
+            box-shadow: 6px 10px 0px rgba(0, 0, 0, 0.45);
+        }
+        /* Estilo destacado para cómics ya leídos */
+        .book-cover.is-read {
+            border-color: #10b981 !important;
+            box-shadow: 4px 6px 0px rgba(6, 95, 70, 0.65) !important;
         }
         .book-cover {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 3px solid #111827;
+            box-shadow: 4px 6px 0px rgba(0, 0, 0, 0.28);
+        }
+        body.theme-marvel .book-cover {
+            border-color: #facc15;
+            box-shadow: 5px 6px 0px #7f1d1d;
+        }
+        body.theme-dc .book-cover {
+            border-color: #38bdf8;
+            box-shadow: 5px 6px 0px #082f49;
+        }
+        .theme-header {
+            background-color: var(--header-bg);
+            border-bottom: 4px solid var(--header-border);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+        .theme-btn {
+            background-color: var(--accent-bg);
+            border: 2px solid #111827;
+            box-shadow: 2px 3px 0px #111827;
+        }
+        .theme-btn:hover {
+            background-color: var(--accent-hover);
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 4px 0px #111827;
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
-    <!-- Barra de navegación superior -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+<body class="min-h-screen flex flex-col">
+    <!-- Barra de navegación superior estilo cómic / biblioteca -->
+    <header class="theme-header text-amber-50 sticky top-0 z-30 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                <div class="bg-black/30 text-amber-300 p-2 rounded-xl shadow-inner border-2 border-white/20">
                     <i data-lucide="book-open" class="w-5 h-5"></i>
                 </div>
-                <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Mi Biblioteca Digital</h1>
+                <div class="flex items-center space-x-2">
+                    <h1 class="font-comic text-2xl sm:text-3xl text-white tracking-wider drop-shadow">Mi Biblioteca de Cómics</h1>
+                    <span id="universeBadge" class="hidden sm:inline-block px-2 py-0.5 text-xs font-extrabold uppercase rounded border border-white/30 bg-black/30 text-white"></span>
+                </div>
             </div>
-            <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-medium text-sm flex items-center space-x-2 transition-colors shadow-sm cursor-pointer">
+            <button onclick="openModal()" class="theme-btn text-white px-4 py-2 rounded-xl font-bold text-sm flex items-center space-x-2 transition-all cursor-pointer">
                 <i data-lucide="plus" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">Agregar Libro</span>
+                <span class="hidden sm:inline">Agregar Cómic</span>
                 <span class="sm:hidden">Agregar</span>
             </button>
         </div>
@@ -45,46 +124,82 @@
 
     <!-- Contenido principal -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Botones rápidos de Universo (Marvel / DC) -->
+        <div class="flex flex-wrap items-center gap-2.5 mb-5">
+            <span class="text-xs font-extrabold uppercase tracking-wider opacity-75 mr-1">Universo:</span>
+            <button onclick="setPublisherFilter('')" id="btnPubAll" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-stone-900 bg-amber-400 text-stone-950 shadow-[2px_3px_0_#111] transition-all cursor-pointer">
+                Todos
+            </button>
+            <button onclick="setPublisherFilter('Marvel')" id="btnPubMarvel" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-stone-900 bg-white text-red-700 hover:bg-red-600 hover:text-yellow-300 shadow-[2px_3px_0_#111] transition-all cursor-pointer">
+                Marvel
+            </button>
+            <button onclick="setPublisherFilter('DC')" id="btnPubDC" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-stone-900 bg-white text-sky-700 hover:bg-sky-600 hover:text-white shadow-[2px_3px_0_#111] transition-all cursor-pointer">
+                DC
+            </button>
+        </div>
+
         <!-- Barra de búsqueda, filtros y contador -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-grow">
-                <div class="relative flex-grow max-w-md">
-                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 flex-grow">
+                <div class="relative flex-grow min-w-[200px] max-w-sm">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                     <input 
                         type="text" 
                         id="searchInput" 
                         oninput="renderBooks()"
-                        placeholder="Buscar por título, autor o categoría..." 
-                        class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-sm"
+                        placeholder="Buscar por título, autor..." 
+                        class="w-full pl-10 pr-4 py-2.5 bg-white text-slate-900 border-2 border-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-medium shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
                     >
                 </div>
 
-                <!-- Filtro por Categoría -->
+                <!-- Filtro por Orden de Lectura (Bloques) -->
                 <select 
-                    id="categoryFilter" 
+                    id="readingOrderFilter" 
                     onchange="renderBooks()"
-                    class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-700 cursor-pointer"
+                    class="px-3.5 py-2.5 bg-white text-slate-900 border-2 border-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-semibold cursor-pointer shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
                 >
-                    <option value="">Todas las categorías</option>
-                    <!-- Se llena dinámicamente con las categorías registradas -->
+                    <option value="">Orden de lectura: Todos</option>
+                    <option value="Bloque 1">Bloque 1: Lecturas rápidas</option>
+                    <option value="Bloque 2">Bloque 2: Saga de Hickman</option>
+                    <option value="Bloque 3">Bloque 3: Nuevo Universo Ultimate</option>
+                    <option value="Bloque 4">Bloque 4: Vengadores Modernos</option>
+                </select>
+
+                <!-- Filtro por Editorial -->
+                <select 
+                    id="publisherFilter" 
+                    onchange="setPublisherFilter(this.value)"
+                    class="px-3.5 py-2.5 bg-white text-slate-900 border-2 border-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-semibold cursor-pointer shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
+                >
+                    <option value="">Todas las editoriales</option>
                 </select>
 
                 <!-- Filtro por Autor -->
                 <select 
                     id="authorFilter" 
                     onchange="renderBooks()"
-                    class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-700 cursor-pointer"
+                    class="px-3.5 py-2.5 bg-white text-slate-900 border-2 border-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-semibold cursor-pointer shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
                 >
                     <option value="">Todos los autores</option>
-                    <!-- Se llena dinámicamente con los autores registrados -->
+                </select>
+
+                <!-- Filtro por Estado de lectura -->
+                <select 
+                    id="statusFilter" 
+                    onchange="renderBooks()"
+                    class="px-3.5 py-2.5 bg-white text-slate-900 border-2 border-slate-900 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-semibold cursor-pointer shadow-[2px_2px_0_rgba(0,0,0,0.2)]"
+                >
+                    <option value="">Estado: Todos</option>
+                    <option value="read">Leídos ✓</option>
+                    <option value="unread">Pendientes</option>
                 </select>
             </div>
-            <div class="text-sm font-medium text-slate-500 whitespace-nowrap" id="bookCount">
-                0 libros en tu colección
+            <div class="text-sm font-bold whitespace-nowrap opacity-90" id="bookCount">
+                0 títulos en tu colección
             </div>
         </div>
 
-        <!-- Cuadrícula de Libros -->
+        <!-- Cuadrícula de Libros con aspecto de estante -->
         <div id="booksGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 sm:gap-8">
             <!-- Los libros se insertarán aquí dinámicamente -->
         </div>
@@ -103,6 +218,52 @@
         </div>
 
     </main>
+
+    <!-- Pie de página con políticas, aviso sin fines de lucro y referencias -->
+    <footer class="theme-header text-amber-100/85 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+                <div>
+                    <h3 class="font-serif-title text-amber-50 font-bold text-base mb-3 flex items-center space-x-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-amber-500"></i>
+                        <span>Política y Uso Sin Fines de Lucro</span>
+                    </h3>
+                    <p class="leading-relaxed text-amber-100/75 text-xs sm:text-sm">
+                        Esta biblioteca digital ha sido creada únicamente con fines personales, educativos y de organización de lectura, <strong>sin ningún ánimo de lucro</strong> ni monetización. No se alojan archivos ni copias de las obras en este sitio.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="font-serif-title text-amber-50 font-bold text-base mb-3 flex items-center space-x-2">
+                        <i data-lucide="scale" class="w-4 h-4 text-amber-500"></i>
+                        <span>Derechos y Referencias</span>
+                    </h3>
+                    <p class="leading-relaxed text-amber-100/75 text-xs sm:text-sm mb-2">
+                        Todos los derechos de autor, portadas y contenidos pertenecen a sus respectivos autores, editoriales y creadores originales. Cada enlace redirige directamente a la página de origen:
+                    </p>
+                    <ul class="space-y-1 text-xs text-amber-300">
+                        <li>• <a href="https://marmota.me/" target="_blank" rel="noopener noreferrer" class="hover:underline">Marmota.me</a> (Cómics referenciados)</li>
+                        <li>• <a href="https://www.gutenberg.org/" target="_blank" rel="noopener noreferrer" class="hover:underline">Proyecto Gutenberg</a> (Clásicos de dominio público)</li>
+                        <li>• <a href="https://es.wikipedia.org/" target="_blank" rel="noopener noreferrer" class="hover:underline">Wikipedia</a> (Información de referencia)</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-serif-title text-amber-50 font-bold text-base mb-3 flex items-center space-x-2">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-500"></i>
+                        <span>Aviso Legal</span>
+                    </h3>
+                    <p class="leading-relaxed text-amber-100/75 text-xs sm:text-sm">
+                        Esta herramienta funciona únicamente como un catálogo de marcadores personales guardado de forma local en tu navegador (<code class="bg-black/25 px-1.5 py-0.5 rounded text-amber-200">localStorage</code>). Si eres titular de algún derecho y deseas que se retire una referencia, puede eliminarse en cualquier momento desde la interfaz.
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-t border-amber-100/15 mt-8 pt-6 text-center text-xs text-amber-100/50">
+                Mi Biblioteca Digital — Colección personal sin fines de lucro. Todos los créditos a sus respectivos sitios de origen.
+            </div>
+        </div>
+    </footer>
 
     <!-- Modal para Agregar / Editar Libro -->
     <div id="bookModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -129,14 +290,36 @@
 
                 <div>
                     <label for="bookCategory" class="block text-sm font-medium text-slate-700 mb-1">Categoría / Tipo *</label>
-                    <input type="text" id="bookCategory" list="categorySuggestions" required placeholder="Ej. Libro, Cómic, Manga..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <input type="text" id="bookCategory" list="categorySuggestions" required placeholder="Ej. Cómic, Manga, Libro..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
                     <datalist id="categorySuggestions">
-                        <option value="Libro">
                         <option value="Cómic">
                         <option value="Manga">
+                        <option value="Libro">
                         <option value="Novela">
                         <option value="Revista">
                     </datalist>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="bookPublisher" class="block text-sm font-medium text-slate-700 mb-1">Editorial / Universo</label>
+                        <input type="text" id="bookPublisher" list="publisherSuggestions" placeholder="Marvel, DC..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        <datalist id="publisherSuggestions">
+                            <option value="Marvel">
+                            <option value="DC">
+                            <option value="Independiente">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label for="bookBlock" class="block text-sm font-medium text-slate-700 mb-1">Bloque de lectura</label>
+                        <select id="bookBlock" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                            <option value="">Sin asignar</option>
+                            <option value="Bloque 1">Bloque 1: Rápidas</option>
+                            <option value="Bloque 2">Bloque 2: Hickman</option>
+                            <option value="Bloque 3">Bloque 3: Ultimate</option>
+                            <option value="Bloque 4">Bloque 4: Modernos</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
@@ -175,74 +358,247 @@
                 <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
                     Cancelar
                 </button>
-                <button onclick="confirmDelete()" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors cursor-pointer">
+                <button onclick="confirmDelete()" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors shadow-sm cursor-pointer">
                     Sí, eliminar
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Notificación Toast -->
-    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2">
+    <!-- Notificación temporal (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center space-x-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
         <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastMessage">Acción realizada</span>
+        <span id="toastMessage">Acción completada</span>
     </div>
 
     <script>
-        // Estado de la aplicación: carga desde localStorage o inicia con 2 libros de ejemplo
+        // Estado de la aplicación: carga desde localStorage o inicia con la colección de cómics
         const STORAGE_KEY = 'mi_biblioteca_digital_v1';
-        let books = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+        const defaultComics = [
             {
-                id: '1',
-                title: 'Don Quijote de la Mancha',
-                author: 'Miguel de Cervantes',
-                category: 'Libro',
-                link: 'https://www.gutenberg.org/ebooks/2000',
-                cover: 'https://placehold.co/400x600/4f46e5/ffffff?text=Don+Quijote'
+                id: 'comic-7',
+                title: 'X-Men: Dios ama, el hombre mata (1982)',
+                author: 'Chris Claremont',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 1',
+                readingOrder: 1,
+                link: 'https://marmota.me/comic/x-men-god-loves-man-kills-1982/',
+                cover: 'https://marmota.me/wp-content/uploads/2025/10/X-Men-God-Loves-Man-Kills-000a-1982-AT-Wanderers.jpg'
             },
             {
-                id: '2',
-                title: 'El Principito',
-                author: 'Antoine de Saint-Exupéry',
-                category: 'Novela',
-                link: 'https://es.wikipedia.org/wiki/El_principito',
-                cover: 'https://placehold.co/400x600/0f172a/fbbf24?text=El+Principito'
+                id: 'comic-11',
+                title: 'Batman Absoluto',
+                author: 'Scott Snyder',
+                category: 'Cómic',
+                publisher: 'DC',
+                readingBlock: 'Bloque 1',
+                readingOrder: 2,
+                link: 'https://marmota.me/comic/absolute-batman-2024/absolute-batman-1/',
+                cover: 'https://marmota.me/wp-content/uploads/WP-manga/data/manga_67151d003d20b/75511d674c78c74f872951f85451599f/Absolute-Batman-001-(2024)-001.jpg'
+            },
+            {
+                id: 'comic-12',
+                title: 'Absolute Superman (2024)',
+                author: 'Jason Aaron',
+                category: 'Cómic',
+                publisher: 'DC',
+                readingBlock: 'Bloque 1',
+                readingOrder: 2.5,
+                link: 'https://marmota.me/comic/absolute-superman-2024/',
+                cover: 'https://marmota.me/wp-content/uploads/2024/11/Absolute-Superman-001-2025-001-1.jpg'
+            },
+            {
+                id: 'comic-4',
+                title: 'Avengers: La cruzada de los niños',
+                author: 'Allan Heinberg',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 1',
+                readingOrder: 3,
+                link: 'https://marmota.me/comic/avengers-the-childrens-crusade-2010/',
+                cover: 'https://marmota.me/wp-content/uploads/2024/04/Avengers_Childrens_Crusade_1_0001a.jpg'
+            },
+            {
+                id: 'comic-9',
+                title: 'Superior Iron Man (2014)',
+                author: 'Tom Taylor',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 1',
+                readingOrder: 4,
+                link: 'https://marmota.me/comic/superior-iron-man-2014/',
+                cover: 'https://marmota.me/wp-content/uploads/2024/04/Superior-Iron-Man-2014-001-000.jpg'
+            },
+            {
+                id: 'comic-5',
+                title: 'Avengers (2012)',
+                author: 'Jonathan Hickman',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 2',
+                readingOrder: 5,
+                link: 'https://marmota.me/comic/avengers-2012/',
+                cover: 'https://marmota.me/wp-content/uploads/2024/04/Avengers_1_0001a.jpg'
+            },
+            {
+                id: 'comic-8',
+                title: 'Infinity (2013)',
+                author: 'Jonathan Hickman',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 2',
+                readingOrder: 6,
+                link: 'https://marmota.me/comic/infinity-2013/',
+                cover: 'https://marmota.me/wp-content/uploads/2023/04/Infinity-001-000-copia.jpg'
+            },
+            {
+                id: 'comic-10',
+                title: 'Secret Wars (2015)',
+                author: 'Jonathan Hickman',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 2',
+                readingOrder: 7,
+                link: 'https://marmota.me/comic/secret-wars-2015/secret-wars-1/',
+                cover: 'https://marmota.me/wp-content/uploads/2023/04/Secret-Wars-2015-001-000a.jpg'
+            },
+            {
+                id: 'comic-1',
+                title: 'Ultimate Invasion',
+                author: 'Jonathan Hickman',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 3',
+                readingOrder: 8,
+                link: 'https://marmota.me/comic/1055/',
+                cover: 'https://marmota.me/wp-content/uploads/2023/06/Ultimate-Invasion-01-of-04-000.jpg'
+            },
+            {
+                id: 'comic-2',
+                title: 'Ultimate Universe #1 (2023)',
+                author: 'Jonathan Hickman',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 3',
+                readingOrder: 8.5,
+                link: 'https://marmota.me/comic/ultimate-universe-2023/',
+                cover: 'https://marmota.me/wp-content/uploads/2023/11/00000-1.jpg'
+            },
+            {
+                id: 'comic-6',
+                title: 'Ultimate Spider-Man (2024)',
+                author: 'Jonathan Hickman',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 3',
+                readingOrder: 9,
+                link: 'https://marmota.me/comic/ultimate-spider-man-2024/',
+                cover: 'https://marmota.me/wp-content/uploads/2024/01/Ultimate-Spider-Man-001-2024-00000-scaled.jpg'
+            },
+            {
+                id: 'comic-3',
+                title: 'The Avengers (2023)',
+                author: 'Jed MacKay',
+                category: 'Cómic',
+                publisher: 'Marvel',
+                readingBlock: 'Bloque 4',
+                readingOrder: 10,
+                link: 'https://marmota.me/comic/the-avengers-2023/',
+                cover: 'https://marmota.me/wp-content/uploads/2023/07/Avengers-001-000.jpg'
             }
         ];
 
-        let bookToDeleteId = null;
+        let storedBooks = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        let books = storedBooks ? [...storedBooks] : [];
 
-        // Inicializar iconos y renderizar al cargar la página
-        document.addEventListener('DOMContentLoaded', () => {
-            updateFilters();
-            renderBooks();
-            lucide.createIcons();
+        // Eliminar Don Quijote y El Principito si ya estaban guardados en localStorage
+        const removedIds = ['book-quijote', 'book-principito'];
+        const initialLength = books.length;
+        books = books.filter(b => !removedIds.includes(b.id));
+        let updatedStorage = books.length !== initialLength;
+
+        // Mantenemos todos los demás libros; si falta algún cómic lo agregamos y sincronizamos editorial, bloque y orden
+        defaultComics.forEach(comic => {
+            const existing = books.find(b => b.id === comic.id || b.link === comic.link);
+            if (!existing) {
+                books.push(comic);
+                updatedStorage = true;
+            } else {
+                if (existing.cover !== comic.cover || existing.publisher !== comic.publisher || existing.readingBlock !== comic.readingBlock || existing.readingOrder !== comic.readingOrder) {
+                    existing.cover = comic.cover;
+                    existing.publisher = comic.publisher;
+                    existing.readingBlock = comic.readingBlock;
+                    existing.readingOrder = comic.readingOrder;
+                    updatedStorage = true;
+                }
+            }
         });
 
-        // Guardar en localStorage
+        let bookToDeleteId = null;
+
+        // Guardar cambios en localStorage
         function persistBooks() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
         }
 
-        // Actualizar los selectores de filtro con las categorías y autores registrados
+        if (updatedStorage || !storedBooks) {
+            persistBooks();
+        }
+
+        // Cambiar filtro de editorial y aplicar el tema visual (Marvel / DC / Biblioteca)
+        function setPublisherFilter(publisher) {
+            const select = document.getElementById('publisherFilter');
+            select.value = publisher;
+
+            document.body.classList.remove('theme-marvel', 'theme-dc');
+            const badge = document.getElementById('universeBadge');
+
+            if (publisher === 'Marvel') {
+                document.body.classList.add('theme-marvel');
+                badge.textContent = 'Modo Marvel';
+                badge.classList.remove('hidden');
+            } else if (publisher === 'DC') {
+                document.body.classList.add('theme-dc');
+                badge.textContent = 'Modo DC';
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Resaltar botón activo
+            document.getElementById('btnPubAll').className = publisher === ''
+                ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-stone-900 bg-amber-400 text-stone-950 shadow-[2px_3px_0_#111] transition-all cursor-pointer scale-105'
+                : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-stone-900 bg-white text-stone-800 hover:bg-amber-200 shadow-[2px_3px_0_#111] transition-all cursor-pointer';
+            document.getElementById('btnPubMarvel').className = publisher === 'Marvel'
+                ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-yellow-300 bg-red-600 text-yellow-300 shadow-[2px_3px_0_#111] transition-all cursor-pointer scale-105'
+                : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-stone-900 bg-white text-red-700 hover:bg-red-600 hover:text-yellow-300 shadow-[2px_3px_0_#111] transition-all cursor-pointer';
+            document.getElementById('btnPubDC').className = publisher === 'DC'
+                ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-sky-300 bg-sky-600 text-white shadow-[2px_3px_0_#111] transition-all cursor-pointer scale-105'
+                : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold uppercase border-2 border-stone-900 bg-white text-sky-700 hover:bg-sky-600 hover:text-white shadow-[2px_3px_0_#111] transition-all cursor-pointer';
+
+            renderBooks();
+        }
+
+        // Actualizar los selectores de filtro con editoriales y autores registrados
         function updateFilters() {
-            const categorySelect = document.getElementById('categoryFilter');
+            const publisherSelect = document.getElementById('publisherFilter');
             const authorSelect = document.getElementById('authorFilter');
             
-            const currentCategory = categorySelect.value;
+            const currentPublisher = publisherSelect.value;
             const currentAuthor = authorSelect.value;
 
-            const categories = [...new Set(books.map(b => b.category || 'Libro'))].sort();
+            const publishers = [...new Set(books.map(b => b.publisher || 'Otros'))].sort();
             const authors = [...new Set(books.map(b => b.author))].sort();
 
-            categorySelect.innerHTML = '<option value="">Todas las categorías</option>' + 
-                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            publisherSelect.innerHTML = '<option value="">Todas las editoriales</option>' + 
+                publishers.map(pub => `<option value="${pub}">${pub}</option>`).join('');
 
             authorSelect.innerHTML = '<option value="">Todos los autores</option>' + 
                 authors.map(auth => `<option value="${auth}">${auth}</option>`).join('');
 
             // Mantener la selección si aún existe
-            if (categories.includes(currentCategory)) categorySelect.value = currentCategory;
+            if (publishers.includes(currentPublisher)) publisherSelect.value = currentPublisher;
             if (authors.includes(currentAuthor)) authorSelect.value = currentAuthor;
         }
 
@@ -258,21 +614,30 @@
             const emptyState = document.getElementById('emptyState');
             const bookCount = document.getElementById('bookCount');
             const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
-            const selectedCategory = document.getElementById('categoryFilter').value;
+            const selectedPublisher = document.getElementById('publisherFilter').value;
+            const selectedBlock = document.getElementById('readingOrderFilter').value;
             const selectedAuthor = document.getElementById('authorFilter').value;
+            const selectedStatus = document.getElementById('statusFilter').value;
 
-            const filteredBooks = books.filter(book => {
-                const bookCategory = book.category || 'Libro';
-                const matchesSearch = book.title.toLowerCase().includes(searchQuery) || 
-                                      book.author.toLowerCase().includes(searchQuery) ||
-                                      bookCategory.toLowerCase().includes(searchQuery);
-                const matchesCategory = !selectedCategory || bookCategory === selectedCategory;
-                const matchesAuthor = !selectedAuthor || book.author === selectedAuthor;
-                
-                return matchesSearch && matchesCategory && matchesAuthor;
-            });
+            const filteredBooks = books
+                .filter(book => {
+                    const bookPublisher = book.publisher || 'Otros';
+                    const bookCategory = book.category || 'Cómic';
+                    const matchesSearch = book.title.toLowerCase().includes(searchQuery) || 
+                                          book.author.toLowerCase().includes(searchQuery) ||
+                                          bookCategory.toLowerCase().includes(searchQuery) ||
+                                          bookPublisher.toLowerCase().includes(searchQuery);
+                    const matchesPublisher = !selectedPublisher || bookPublisher === selectedPublisher;
+                    const matchesBlock = !selectedBlock || book.readingBlock === selectedBlock;
+                    const matchesAuthor = !selectedAuthor || book.author === selectedAuthor;
+                    const matchesStatus = !selectedStatus || (selectedStatus === 'read' ? !!book.read : !book.read);
+                    
+                    return matchesSearch && matchesPublisher && matchesBlock && matchesAuthor && matchesStatus;
+                })
+                .sort((a, b) => (a.readingOrder || 999) - (b.readingOrder || 999));
 
-            bookCount.textContent = `${filteredBooks.length} ${filteredBooks.length === 1 ? 'título' : 'títulos'} en tu colección`;
+            const readCount = filteredBooks.filter(b => b.read).length;
+            bookCount.textContent = `${filteredBooks.length} ${filteredBooks.length === 1 ? 'título' : 'títulos'} (${readCount} leídos)`;
 
             if (filteredBooks.length === 0) {
                 grid.innerHTML = '';
@@ -287,43 +652,79 @@
             grid.innerHTML = filteredBooks.map(book => {
                 const coverUrl = book.cover || getFallbackCover(book.title);
                 const fallbackUrl = getFallbackCover(book.title);
+                const isDC = (book.publisher || '').toUpperCase() === 'DC';
+                const isMarvel = (book.publisher || '').toUpperCase() === 'MARVEL';
+                const isRead = !!book.read;
+                const pubBadgeClass = isDC
+                    ? 'bg-sky-600 text-white border-sky-900'
+                    : isMarvel
+                        ? 'bg-red-600 text-yellow-300 border-red-950'
+                        : 'bg-amber-200 text-amber-900 border-amber-700';
 
                 return `
                     <article class="book-card group relative flex flex-col">
-                        <a href="${book.link}" target="_blank" rel="noopener noreferrer" class="book-cover block relative aspect-[2/3] w-full rounded-xl overflow-hidden bg-slate-200 shadow-md">
+                        <a href="${book.link}" target="_blank" rel="noopener noreferrer" class="book-cover ${isRead ? 'is-read' : ''} block relative aspect-[2/3] w-full rounded-xl overflow-hidden bg-slate-200">
                             <img 
                                 src="${coverUrl}" 
                                 alt="Portada de ${book.title}" 
                                 onerror="this.onerror=null; this.src='${fallbackUrl}';"
-                                class="w-full h-full object-cover"
+                                class="w-full h-full object-cover transition-all duration-300 ${isRead ? 'opacity-50 grayscale contrast-75' : ''}"
                             >
-                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <span class="bg-white/95 text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm flex items-center space-x-1">
+                            ${book.readingOrder ? `
+                                <span class="absolute top-2 left-2 px-2 py-0.5 text-xs font-extrabold rounded-md bg-black/85 text-yellow-300 border border-yellow-400 shadow z-10">
+                                    #${Math.floor(book.readingOrder)}
+                                </span>
+                            ` : ''}
+                            ${isRead ? `
+                                <!-- Sello grande diagonal estilo cómic -->
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div class="font-comic text-3xl sm:text-4xl tracking-widest uppercase text-emerald-500 bg-white/90 border-4 border-emerald-500 px-4 py-1 rounded-lg shadow-xl -rotate-12 select-none">
+                                        ✓ LEÍDO
+                                    </div>
+                                </div>
+                                <!-- Barra inferior de confirmación -->
+                                <div class="absolute bottom-0 inset-x-0 py-1 bg-emerald-600/95 text-white text-[11px] font-extrabold uppercase tracking-widest text-center shadow-inner flex items-center justify-center space-x-1">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                    <span>Completado</span>
+                                </div>
+                            ` : ''}
+                            <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
+                                <span class="bg-yellow-300 text-black text-xs font-extrabold uppercase px-3 py-1.5 rounded-full border-2 border-black shadow flex items-center space-x-1">
                                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                                    <span>Leer ahora</span>
+                                    <span>${isRead ? 'Releer' : '¡Leer ahora!'}</span>
                                 </span>
                             </div>
                         </a>
 
-                        <!-- Botones flotantes de Editar y Eliminar -->
-                        <div class="absolute top-2 right-2 flex space-x-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10">
-                            <button onclick="openEditModal('${book.id}')" title="Editar" class="p-1.5 bg-white/90 hover:bg-white text-slate-700 rounded-lg shadow-sm backdrop-blur-sm transition-colors cursor-pointer">
+                        <!-- Botones flotantes de Marcar como leído, Editar y Eliminar -->
+                        <div class="absolute top-2 right-2 flex space-x-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-20">
+                            <button onclick="toggleRead('${book.id}')" title="${isRead ? 'Marcar como pendiente' : 'Marcar como leído'}" class="p-1.5 ${isRead ? 'bg-emerald-600 text-white' : 'bg-white/95 hover:bg-emerald-50 text-emerald-700'} border border-slate-900 rounded-lg shadow-sm transition-colors cursor-pointer">
+                                <i data-lucide="${isRead ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openEditModal('${book.id}')" title="Editar" class="p-1.5 bg-white/95 hover:bg-white text-slate-900 border border-slate-900 rounded-lg shadow-sm transition-colors cursor-pointer">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button onclick="openDeleteModal('${book.id}')" title="Eliminar" class="p-1.5 bg-white/90 hover:bg-red-50 text-red-600 rounded-lg shadow-sm backdrop-blur-sm transition-colors cursor-pointer">
+                            <button onclick="openDeleteModal('${book.id}')" title="Eliminar" class="p-1.5 bg-white/95 hover:bg-red-50 text-red-600 border border-slate-900 rounded-lg shadow-sm transition-colors cursor-pointer">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
 
-                        <!-- Información del libro -->
+                        <!-- Información del cómic -->
                         <div class="mt-3 px-0.5">
-                            <span class="inline-block px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-indigo-50 text-indigo-600 rounded-md mb-1.5">
-                                ${book.category || 'Libro'}
-                            </span>
-                            <a href="${book.link}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 transition-colors">
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug line-clamp-2">${book.title}</h3>
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                <span class="inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider border rounded ${pubBadgeClass}">
+                                    ${book.publisher || book.category || 'Cómic'}
+                                </span>
+                                ${book.readingBlock ? `
+                                    <span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-black/15 border border-black/15">
+                                        ${book.readingBlock}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <a href="${book.link}" target="_blank" rel="noopener noreferrer" class="hover:underline">
+                                <h3 class="font-bold text-sm sm:text-base leading-snug line-clamp-2 ${isRead ? 'line-through opacity-75' : ''}">${book.title}</h3>
                             </a>
-                            <p class="text-slate-500 text-xs sm:text-sm mt-1 truncate">${book.author}</p>
+                            <p class="opacity-75 text-xs sm:text-sm mt-0.5 truncate">${book.author}</p>
                         </div>
                     </article>
                 `;
@@ -331,6 +732,16 @@
 
             // Refrescar iconos recién creados
             lucide.createIcons();
+        }
+
+        // Alternar estado de lectura (Leído / Pendiente)
+        function toggleRead(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            book.read = !book.read;
+            persistBooks();
+            renderBooks();
+            showToast(book.read ? 'Marcado como leído' : 'Marcado como pendiente');
         }
 
         // Abrir modal para agregar
@@ -348,11 +759,13 @@
             const book = books.find(b => b.id === id);
             if (!book) return;
 
-            document.getElementById('modalTitle').textContent = 'Editar Libro';
+            document.getElementById('modalTitle').textContent = 'Editar Cómic / Libro';
             document.getElementById('bookId').value = book.id;
             document.getElementById('bookTitle').value = book.title;
             document.getElementById('bookAuthor').value = book.author;
-            document.getElementById('bookCategory').value = book.category || 'Libro';
+            document.getElementById('bookCategory').value = book.category || 'Cómic';
+            document.getElementById('bookPublisher').value = book.publisher || '';
+            document.getElementById('bookBlock').value = book.readingBlock || '';
             document.getElementById('bookLink').value = book.link;
             document.getElementById('bookCover').value = book.cover || '';
 
@@ -375,7 +788,9 @@
             const id = document.getElementById('bookId').value;
             const title = document.getElementById('bookTitle').value.trim();
             const author = document.getElementById('bookAuthor').value.trim();
-            const category = document.getElementById('bookCategory').value.trim() || 'Libro';
+            const category = document.getElementById('bookCategory').value.trim() || 'Cómic';
+            const publisher = document.getElementById('bookPublisher').value.trim() || 'Otros';
+            const readingBlock = document.getElementById('bookBlock').value;
             const link = document.getElementById('bookLink').value.trim();
             const cover = document.getElementById('bookCover').value.trim();
 
@@ -383,8 +798,8 @@
                 // Editar existente
                 const index = books.findIndex(b => b.id === id);
                 if (index !== -1) {
-                    books[index] = { id, title, author, category, link, cover };
-                    showToast('Libro actualizado correctamente');
+                    books[index] = { ...books[index], id, title, author, category, publisher, readingBlock, link, cover };
+                    showToast('Cómic actualizado correctamente');
                 }
             } else {
                 // Crear nuevo
@@ -393,11 +808,14 @@
                     title,
                     author,
                     category,
+                    publisher,
+                    readingBlock,
+                    readingOrder: 99,
                     link,
                     cover
                 };
                 books.unshift(newBook); // Agregar al inicio
-                showToast('Libro agregado a tu biblioteca');
+                showToast('Cómic agregado a tu biblioteca');
             }
 
             persistBooks();
@@ -452,6 +870,11 @@
             if (e.target === bookModal) closeModal();
             if (e.target === deleteModal) closeDeleteModal();
         });
+
+        // Inicializar filtros, renderizado e iconos al cargar la página
+        updateFilters();
+        renderBooks();
+        lucide.createIcons();
     </script>
 </body>
 </html>
