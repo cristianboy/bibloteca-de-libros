@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Biblioteca Digital</title>
+    <!-- Cargamos Tailwind CSS para el diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos de Lucide (SVG) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Efecto suave al pasar el mouse por la portada */
+        .book-card:hover .book-cover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .book-cover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+    <!-- Barra de navegación superior -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Mi Biblioteca Digital</h1>
+            </div>
+            <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-medium text-sm flex items-center space-x-2 transition-colors shadow-sm cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Agregar Libro</span>
+                <span class="sm:hidden">Agregar</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Barra de búsqueda, filtros y contador -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-grow">
+                <div class="relative flex-grow max-w-md">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        oninput="renderBooks()"
+                        placeholder="Buscar por título, autor o categoría..." 
+                        class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-sm"
+                    >
+                </div>
+
+                <!-- Filtro por Categoría -->
+                <select 
+                    id="categoryFilter" 
+                    onchange="renderBooks()"
+                    class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-700 cursor-pointer"
+                >
+                    <option value="">Todas las categorías</option>
+                    <!-- Se llena dinámicamente con las categorías registradas -->
+                </select>
+
+                <!-- Filtro por Autor -->
+                <select 
+                    id="authorFilter" 
+                    onchange="renderBooks()"
+                    class="px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-700 cursor-pointer"
+                >
+                    <option value="">Todos los autores</option>
+                    <!-- Se llena dinámicamente con los autores registrados -->
+                </select>
+            </div>
+            <div class="text-sm font-medium text-slate-500 whitespace-nowrap" id="bookCount">
+                0 libros en tu colección
+            </div>
+        </div>
+
+        <!-- Cuadrícula de Libros -->
+        <div id="booksGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 sm:gap-8">
+            <!-- Los libros se insertarán aquí dinámicamente -->
+        </div>
+
+        <!-- Estado vacío (cuando no hay libros) -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+            <div class="bg-slate-100 p-6 rounded-full mb-4">
+                <i data-lucide="library" class="w-12 h-12 text-slate-400"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 mb-1">Tu biblioteca está vacía</h3>
+            <p class="text-slate-500 max-w-sm mb-6 text-sm">Comienza agregando el enlace de tu primer libro, su título, autor y la imagen de su portada.</p>
+            <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center space-x-2 transition-colors cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Agregar mi primer libro</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Modal para Agregar / Editar Libro -->
+    <div id="bookModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform transition-all">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Agregar Nuevo Libro</h2>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="bookForm" onsubmit="saveBook(event)" class="p-6 space-y-4">
+                <input type="hidden" id="bookId">
+                
+                <div>
+                    <label for="bookTitle" class="block text-sm font-medium text-slate-700 mb-1">Título del libro *</label>
+                    <input type="text" id="bookTitle" required placeholder="Ej. Cien años de soledad" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+
+                <div>
+                    <label for="bookAuthor" class="block text-sm font-medium text-slate-700 mb-1">Autor *</label>
+                    <input type="text" id="bookAuthor" required placeholder="Ej. Gabriel García Márquez" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+
+                <div>
+                    <label for="bookCategory" class="block text-sm font-medium text-slate-700 mb-1">Categoría / Tipo *</label>
+                    <input type="text" id="bookCategory" list="categorySuggestions" required placeholder="Ej. Libro, Cómic, Manga..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <datalist id="categorySuggestions">
+                        <option value="Libro">
+                        <option value="Cómic">
+                        <option value="Manga">
+                        <option value="Novela">
+                        <option value="Revista">
+                    </datalist>
+                </div>
+
+                <div>
+                    <label for="bookLink" class="block text-sm font-medium text-slate-700 mb-1">Link para leer el libro *</label>
+                    <input type="url" id="bookLink" required placeholder="https://ejemplo.com/libro.pdf" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <p class="text-xs text-slate-400 mt-1">Pega el enlace completo (Google Drive, PDF, web, etc.)</p>
+                </div>
+
+                <div>
+                    <label for="bookCover" class="block text-sm font-medium text-slate-700 mb-1">URL de la imagen de portada (Opcional)</label>
+                    <input type="url" id="bookCover" placeholder="https://ejemplo.com/portada.jpg" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <p class="text-xs text-slate-400 mt-1">Si lo dejas vacío, se creará una portada automática con el título.</p>
+                </div>
+
+                <div class="pt-4 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-sm cursor-pointer">
+                        Guardar Libro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación para Eliminar -->
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">¿Eliminar libro?</h3>
+            <p class="text-sm text-slate-500 mb-6">Esta acción quitará el libro de tu biblioteca. No podrás deshacerla.</p>
+            <div class="flex items-center justify-center space-x-3">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button onclick="confirmDelete()" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors cursor-pointer">
+                    Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">Acción realizada</span>
+    </div>
+
+    <script>
+        // Estado de la aplicación: carga desde localStorage o inicia con 2 libros de ejemplo
+        const STORAGE_KEY = 'mi_biblioteca_digital_v1';
+        let books = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+            {
+                id: '1',
+                title: 'Don Quijote de la Mancha',
+                author: 'Miguel de Cervantes',
+                category: 'Libro',
+                link: 'https://www.gutenberg.org/ebooks/2000',
+                cover: 'https://placehold.co/400x600/4f46e5/ffffff?text=Don+Quijote'
+            },
+            {
+                id: '2',
+                title: 'El Principito',
+                author: 'Antoine de Saint-Exupéry',
+                category: 'Novela',
+                link: 'https://es.wikipedia.org/wiki/El_principito',
+                cover: 'https://placehold.co/400x600/0f172a/fbbf24?text=El+Principito'
+            }
+        ];
+
+        let bookToDeleteId = null;
+
+        // Inicializar iconos y renderizar al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            updateFilters();
+            renderBooks();
+            lucide.createIcons();
+        });
+
+        // Guardar en localStorage
+        function persistBooks() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        }
+
+        // Actualizar los selectores de filtro con las categorías y autores registrados
+        function updateFilters() {
+            const categorySelect = document.getElementById('categoryFilter');
+            const authorSelect = document.getElementById('authorFilter');
+            
+            const currentCategory = categorySelect.value;
+            const currentAuthor = authorSelect.value;
+
+            const categories = [...new Set(books.map(b => b.category || 'Libro'))].sort();
+            const authors = [...new Set(books.map(b => b.author))].sort();
+
+            categorySelect.innerHTML = '<option value="">Todas las categorías</option>' + 
+                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+
+            authorSelect.innerHTML = '<option value="">Todos los autores</option>' + 
+                authors.map(auth => `<option value="${auth}">${auth}</option>`).join('');
+
+            // Mantener la selección si aún existe
+            if (categories.includes(currentCategory)) categorySelect.value = currentCategory;
+            if (authors.includes(currentAuthor)) authorSelect.value = currentAuthor;
+        }
+
+        // Generar portada por defecto en caso de que el usuario no ponga URL o la imagen falle
+        function getFallbackCover(title) {
+            const safeTitle = encodeURIComponent(title.slice(0, 20));
+            return `https://placehold.co/400x600/334155/ffffff?text=${safeTitle}`;
+        }
+
+        // Renderizar la cuadrícula de libros
+        function renderBooks() {
+            const grid = document.getElementById('booksGrid');
+            const emptyState = document.getElementById('emptyState');
+            const bookCount = document.getElementById('bookCount');
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const selectedCategory = document.getElementById('categoryFilter').value;
+            const selectedAuthor = document.getElementById('authorFilter').value;
+
+            const filteredBooks = books.filter(book => {
+                const bookCategory = book.category || 'Libro';
+                const matchesSearch = book.title.toLowerCase().includes(searchQuery) || 
+                                      book.author.toLowerCase().includes(searchQuery) ||
+                                      bookCategory.toLowerCase().includes(searchQuery);
+                const matchesCategory = !selectedCategory || bookCategory === selectedCategory;
+                const matchesAuthor = !selectedAuthor || book.author === selectedAuthor;
+                
+                return matchesSearch && matchesCategory && matchesAuthor;
+            });
+
+            bookCount.textContent = `${filteredBooks.length} ${filteredBooks.length === 1 ? 'título' : 'títulos'} en tu colección`;
+
+            if (filteredBooks.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filteredBooks.map(book => {
+                const coverUrl = book.cover || getFallbackCover(book.title);
+                const fallbackUrl = getFallbackCover(book.title);
+
+                return `
+                    <article class="book-card group relative flex flex-col">
+                        <a href="${book.link}" target="_blank" rel="noopener noreferrer" class="book-cover block relative aspect-[2/3] w-full rounded-xl overflow-hidden bg-slate-200 shadow-md">
+                            <img 
+                                src="${coverUrl}" 
+                                alt="Portada de ${book.title}" 
+                                onerror="this.onerror=null; this.src='${fallbackUrl}';"
+                                class="w-full h-full object-cover"
+                            >
+                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white/95 text-slate-900 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm flex items-center space-x-1">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    <span>Leer ahora</span>
+                                </span>
+                            </div>
+                        </a>
+
+                        <!-- Botones flotantes de Editar y Eliminar -->
+                        <div class="absolute top-2 right-2 flex space-x-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity z-10">
+                            <button onclick="openEditModal('${book.id}')" title="Editar" class="p-1.5 bg-white/90 hover:bg-white text-slate-700 rounded-lg shadow-sm backdrop-blur-sm transition-colors cursor-pointer">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openDeleteModal('${book.id}')" title="Eliminar" class="p-1.5 bg-white/90 hover:bg-red-50 text-red-600 rounded-lg shadow-sm backdrop-blur-sm transition-colors cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Información del libro -->
+                        <div class="mt-3 px-0.5">
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-indigo-50 text-indigo-600 rounded-md mb-1.5">
+                                ${book.category || 'Libro'}
+                            </span>
+                            <a href="${book.link}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 transition-colors">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug line-clamp-2">${book.title}</h3>
+                            </a>
+                            <p class="text-slate-500 text-xs sm:text-sm mt-1 truncate">${book.author}</p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // Refrescar iconos recién creados
+            lucide.createIcons();
+        }
+
+        // Abrir modal para agregar
+        function openModal() {
+            document.getElementById('modalTitle').textContent = 'Agregar Nuevo Libro';
+            document.getElementById('bookForm').reset();
+            document.getElementById('bookId').value = '';
+            const modal = document.getElementById('bookModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Abrir modal para editar
+        function openEditModal(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+
+            document.getElementById('modalTitle').textContent = 'Editar Libro';
+            document.getElementById('bookId').value = book.id;
+            document.getElementById('bookTitle').value = book.title;
+            document.getElementById('bookAuthor').value = book.author;
+            document.getElementById('bookCategory').value = book.category || 'Libro';
+            document.getElementById('bookLink').value = book.link;
+            document.getElementById('bookCover').value = book.cover || '';
+
+            const modal = document.getElementById('bookModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Cerrar modal de formulario
+        function closeModal() {
+            const modal = document.getElementById('bookModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Guardar libro (nuevo o editado)
+        function saveBook(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('bookId').value;
+            const title = document.getElementById('bookTitle').value.trim();
+            const author = document.getElementById('bookAuthor').value.trim();
+            const category = document.getElementById('bookCategory').value.trim() || 'Libro';
+            const link = document.getElementById('bookLink').value.trim();
+            const cover = document.getElementById('bookCover').value.trim();
+
+            if (id) {
+                // Editar existente
+                const index = books.findIndex(b => b.id === id);
+                if (index !== -1) {
+                    books[index] = { id, title, author, category, link, cover };
+                    showToast('Libro actualizado correctamente');
+                }
+            } else {
+                // Crear nuevo
+                const newBook = {
+                    id: Date.now().toString(),
+                    title,
+                    author,
+                    category,
+                    link,
+                    cover
+                };
+                books.unshift(newBook); // Agregar al inicio
+                showToast('Libro agregado a tu biblioteca');
+            }
+
+            persistBooks();
+            updateFilters();
+            renderBooks();
+            closeModal();
+        }
+
+        // Abrir modal de confirmación de borrado
+        function openDeleteModal(id) {
+            bookToDeleteId = id;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Cerrar modal de confirmación de borrado
+        function closeDeleteModal() {
+            bookToDeleteId = null;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Confirmar eliminación
+        function confirmDelete() {
+            if (bookToDeleteId) {
+                books = books.filter(b => b.id !== bookToDeleteId);
+                persistBooks();
+                updateFilters();
+                renderBooks();
+                showToast('Libro eliminado');
+            }
+            closeDeleteModal();
+        }
+
+        // Mostrar notificación temporal
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Cerrar modales al hacer clic fuera del contenido
+        window.addEventListener('click', (e) => {
+            const bookModal = document.getElementById('bookModal');
+            const deleteModal = document.getElementById('deleteModal');
+            if (e.target === bookModal) closeModal();
+            if (e.target === deleteModal) closeDeleteModal();
+        });
+    </script>
+</body>
+</html>
